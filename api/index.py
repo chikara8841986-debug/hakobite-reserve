@@ -665,6 +665,66 @@ def _overlap_permitted(permit, busy_intervals, start, end) -> bool:
         return False
 
 
+def push_line_text(text: str) -> bool:
+    """代表のLINEに文章を1通送る（新しい予約の通知と同じ送り先・同じ鍵）。送れたら True"""
+    line_token = os.environ.get("LINE_TOKEN")
+    line_user_id = os.environ.get("LINE_USER_ID")
+    if not line_token or not line_user_id:
+        return False
+    payload = {"to": line_user_id, "messages": [{"type": "text", "text": text[:4900]}]}
+    req = urllib.request.Request(
+        "https://api.line.me/v2/bot/message/push",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {line_token}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10):
+            return True
+    except Exception as e:
+        print(f"LINE Error: {e}")
+        return False
+
+
+# ---- 業務管理アプリのサーバーからのLINE通知（売上の入れ忘れ・合言葉の間違いなど）----
+# LINEの鍵はこのサーバーにしかないので、業務管理のサーバーは文面に署名してここへ渡す。
+# 本物の署名か（/api/reservation の verifyCalendarJob）を確かめてから送る。直接たたいても何も送れない。
+@app.route('/api/line-notify', methods=['POST'])
+def line_notify():
+    data = request.get_json(silent=True) or {}
+    job_text, sig = data.get('job'), data.get('sig')
+    if not isinstance(job_text, str) or not isinstance(sig, str) or len(job_text.encode('utf-8')) > CALENDAR_JOB_MAX_BYTES:
+        return jsonify({"ok": False, "error": "bad_request"}), 400
+    if not _verify_calendar_job(job_text, sig):
+        return jsonify({"ok": False, "error": "forbidden"}), 403
+    try:
+        job = json.loads(job_text)
+    except Exception:
+        return jsonify({"ok": False, "error": "bad_job"}), 400
+    now_ms = datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000
+    if not isinstance(job, dict) or job.get('op') != 'lineNotify' or float(job.get('exp') or 0) < now_ms:
+        return jsonify({"ok": False, "error": "forbidden"}), 403
+    text = str(job.get('text') or '').strip()
+    if not text:
+        return jsonify({"ok": False, "error": "empty"}), 400
+    if not push_line_text(text):
+        return jsonify({"ok": False, "error": "line_failed"}), 502
+    return jsonify({"ok": True})
+
+
+# ---- 毎晩の「売上の入れ忘れ」チェックの合図（vercel.json の crons から日本時間20時台に呼ばれる）----
+# 調べるのも文面を作るのも業務管理のサーバー。ここは合図を出すだけで、返ってくるのは件数だけ（名前は出さない）。
+# 業務管理のサーバー側で「日本時間19時より前は動かない」「1日1回だけ送る」と決めてあるので、誰が呼んでも増えない。
+@app.route('/api/cron/unsold-sales', methods=['GET'])
+def cron_unsold_sales():
+    try:
+        result = call_hakobite_reservation_api({"action": "unsoldCheck"}, timeout=25)
+        return jsonify({"ok": True, "result": result})
+    except Exception as e:
+        print(f"Unsold check error: {e}")
+        return jsonify({"ok": False, "error": "check_failed"}), 502
+
+
 @app.route('/api/calendar-sync', methods=['POST'])
 def calendar_sync():
     data = request.get_json(silent=True) or {}
