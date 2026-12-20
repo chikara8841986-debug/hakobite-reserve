@@ -145,6 +145,11 @@ const GlobalStyle = () => (
     @media(min-width:1024px){.app-header-logo{width:60px;height:60px;border-radius:15px}.app-header-title{font-size:31px}.app-header-inner{gap:16px}}
 
     /* ===== カレンダー ===== */
+    /* 色はホームページ（hakobite-marugame.com）に合わせる：薄い緑の線・薄い緑の日付行・ベージュの年月・濃いめの緑の毎時線 */
+    :root{--cal-line:#d8e8dd;--cal-frame:#9fc9ae;--cal-hour:#5e9e77;--cal-head:#eef8f1;--cal-side:#f7fbf6;--cal-month:#fff7ef;--cal-green:#1f8a4c;--cal-today-col:#eef8f1;--cal-text:#1f2d26;--cal-muted:#65756d}
+    /* 表の角を丸くする枠。外側に影で線を引くので、表の大きさや位置は変わらない */
+    .resv-calendar-frame{border-radius:10px;overflow:hidden;overflow:clip;background:#fff;box-shadow:0 0 0 1.5px var(--cal-frame)}
+    .resv-calendar-table{border-style:hidden}
     /* 行の高さ：指で押すスマホ・タブレットは30px、マウスのパソコンは22px（8〜18時が1画面に収まる詰まった表に） */
     .resv-calendar-table{--row:30px}
     @media(hover:hover) and (pointer:fine){.resv-calendar-table{--row:22px}}
@@ -152,13 +157,13 @@ const GlobalStyle = () => (
     .resv-slot-btn{display:block;background:transparent;border:none;width:100%;height:var(--row);min-height:0;padding:0;cursor:pointer;font-size:15px;line-height:1;font-weight:900;color:#e0004e;text-shadow:0 0 1px #e0004e;transition:background 0.12s ease, transform 0.06s ease}
     .resv-slot-btn:active{transform:scale(0.95)}
     @media(hover:hover){.resv-slot-btn:hover{background:#fff0f4}}
-    .resv-today-col{background:#ecfdf5 !important}
-    .resv-today-header{background:#10b981 !important;color:#fff !important;position:relative}
+    .resv-today-col{background:var(--cal-today-col) !important}
+    .resv-today-header{background:var(--cal-green) !important;color:#fff !important;position:relative}
     /* 「今日」の札は列に余裕があるときだけ（スマホの細い列では日付に重なるので、緑の色だけで示す） */
-    @media(min-width:500px){.resv-today-header::after{content:"今日";position:absolute;top:1px;right:2px;font-size:8px;font-weight:800;background:#fff;color:#10b981;padding:1px 3px;border-radius:99px;line-height:1}}
+    @media(min-width:500px){.resv-today-header::after{content:"今日";position:absolute;top:1px;right:2px;font-size:8px;font-weight:800;background:#fff;color:var(--cal-green);padding:1px 3px;border-radius:99px;line-height:1}}
 
     /* 日付ヘッダーをスクロール時も画面上端に固定（縦スクロール対応） */
-    .resv-calendar-table thead th{position:sticky;z-index:5;box-shadow:0 1px 0 #e0e0e0}
+    .resv-calendar-table thead th{position:sticky;z-index:5;box-shadow:0 1px 0 var(--cal-line)}
     .resv-calendar-table thead tr:first-child th{top:0;height:20px}
     .resv-calendar-table thead tr:nth-child(2) th{top:20px}
 
@@ -173,11 +178,11 @@ const GlobalStyle = () => (
     .resv-x{font-size:12px}
     /* 右端の時刻はパソコン幅だけ（スマホでは出さない） */
     .resv-time-r{display:none}
-    /* 1時間ごと（毎時ちょうど）の横線を太く（スマホ・パソコン共通）。一番上の8:00は見出しのすぐ下なので除く */
-    .resv-calendar-table tbody tr.resv-hour-row:not(:first-child) > td{border-top:2px solid #a8a8a8 !important}
+    /* 1時間ごと（毎時ちょうど）の横線を太く・濃いめの緑に（スマホ・パソコン共通）。一番上の8:00は見出しのすぐ下なので除く */
+    .resv-calendar-table tbody tr.resv-hour-row:not(:first-child) > td{border-top:2px solid var(--cal-hour) !important}
 
     /* ===== 「×」セルの理由色分け ===== */
-    .resv-past-cell{background:#f1f5f9 !important;color:#cbd5e1 !important}
+    .resv-past-cell{background:#f4f2ec !important;color:#c9c1b2 !important}
     .resv-busy-cell{background:#fff !important;color:#ef4444 !important}
 
     /* ===== スティッキーフッター（フォーム送信ボタン）===== */
@@ -209,12 +214,11 @@ const GlobalStyle = () => (
       .resv-today-header::after{font-size:10px}
       .resv-slot-btn{font-size:26px}
       .resv-x{font-size:22px}
-      /* 表のまわりを太い線で囲む：表を入れる箱の枠で描く（表の外側の細い線は消す） */
-      .resv-calendar-wrap{padding:0 !important;margin:6px 6px 0;border:2px solid #4b5563}
-      .resv-calendar-table{border-style:hidden}
-      /* 日付の行の上下を太い線に：画面上端に固定したときも一緒に動くよう、セルの内側の影で描く（もとの細い線は消す） */
+      /* 表のまわりを太い線（2px・薄い緑）で囲み、角を大きめに丸く */
+      .resv-calendar-frame{border-radius:14px;box-shadow:0 0 0 2px var(--cal-frame)}
+      /* 日付の行の上下を太い線（2px・薄い緑）に：画面上端に固定したときも一緒に動くよう、セルの内側の影で描く（もとの細い線は消す） */
       .resv-calendar-table thead tr:first-child th{box-shadow:none}
-      .resv-calendar-table thead tr:nth-child(2) th{border-top-style:hidden !important;border-bottom-style:hidden !important;box-shadow:inset 0 2px 0 #4b5563,inset 0 -2px 0 #4b5563}
+      .resv-calendar-table thead tr:nth-child(2) th{border-top-style:hidden !important;border-bottom-style:hidden !important;box-shadow:inset 0 2px 0 var(--cal-frame),inset 0 -2px 0 var(--cal-frame)}
       .resv-steps{display:flex;flex-wrap:wrap;gap:2px 28px}
       .resv-steps br{display:none}
       .resv-week-btn{font-size:14px !important;padding:9px 20px !important}
@@ -2108,7 +2112,7 @@ function ReservationSystem() {
       {loading ? (
         <div style={{ padding: "6px 6px 0" }}>
           {/* スケルトン */}
-          <div style={{ display: "grid", gridTemplateColumns: "42px repeat(7, 1fr)", gap: 1, background: "#e0e0e0" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "42px repeat(7, 1fr)", gap: 1, background: "var(--cal-line)", borderRadius: 10, overflow: "hidden" }}>
             {Array.from({ length: 8 * 8 }).map((_, i) => (
               <div key={i} style={{ background: "#f8f8f8", height: i < 8 ? 36 : 36, animation: "fadeIn 0.3s ease-out" }} />
             ))}
@@ -2117,6 +2121,7 @@ function ReservationSystem() {
         </div>
       ) : (
         <div className="resv-calendar-wrap" style={{ padding: "6px 6px 0" }}>
+          <div className="resv-calendar-frame">
           <table className="resv-calendar-table" style={{ borderCollapse: "collapse", width: "100%", minWidth: 320, tableLayout: "fixed", fontSize: 11 }}>
             <colgroup>
               <col className="resv-col-time" />
@@ -2125,26 +2130,27 @@ function ReservationSystem() {
             </colgroup>
             <thead>
               <tr>
-                <th style={{ border: "1px solid #e0e0e0", background: "#fafafa", padding: 0 }} />
-                <th colSpan={7} className="resv-month" style={{ border: "1px solid #e0e0e0", background: "#fafafa", padding: "0", fontWeight: 700, color: C.text }}>{yearMonth}</th>
-                <th className="resv-time-r" style={{ border: "1px solid #e0e0e0", background: "#fafafa", padding: 0 }} />
+                <th style={{ border: "1px solid var(--cal-line)", background: "var(--cal-month)", padding: 0 }} />
+                <th colSpan={7} className="resv-month" style={{ border: "1px solid var(--cal-line)", background: "var(--cal-month)", padding: "0", fontWeight: 700, color: "var(--cal-text)" }}>{yearMonth}</th>
+                <th className="resv-time-r" style={{ border: "1px solid var(--cal-line)", background: "var(--cal-month)", padding: 0 }} />
               </tr>
               <tr>
-                <th className="resv-time-head" style={{ border: "1px solid #e0e0e0", background: "#f5f5f5", padding: "2px", color: C.textMid, fontWeight: 600 }}>日時</th>
+                <th className="resv-time-head" style={{ border: "1px solid var(--cal-line)", background: "var(--cal-head)", padding: "2px", color: "var(--cal-muted)", fontWeight: 600 }}>日時</th>
                 {wd.map((d, i) => {
                   const dow = d.getDay();
                   const isSun = dow === 0, isSat = dow === 6;
                   const isToday = i === todayColIdx;
-                  const baseBg = isSun ? C.pinkLight : isSat ? "#e3f2fd" : "#fafafa";
+                  // 日付の行はホームページの薄い緑。土日は文字の色（青・赤）で見分ける
+                  const baseBg = "var(--cal-head)";
                   const headerClass = isToday ? "resv-today-header" : "";
                   return (
-                    <th key={i} className={headerClass} style={{ border: "1px solid #e0e0e0", background: baseBg, padding: "2px 0", textAlign: "center" }}>
-                      <div className="resv-date-num" style={{ lineHeight: 1.15, fontWeight: 700, color: isToday ? "#fff" : (isSun ? C.pink : isSat ? "#1a6bcc" : C.text) }}>{d.getDate()}</div>
-                      <div className="resv-date-dow" style={{ lineHeight: 1.15, color: isToday ? "#fff" : (isSun ? C.pink : isSat ? "#1a6bcc" : C.text), fontWeight: 600 }}>({dn[dow]})</div>
+                    <th key={i} className={headerClass} style={{ border: "1px solid var(--cal-line)", background: baseBg, padding: "2px 0", textAlign: "center" }}>
+                      <div className="resv-date-num" style={{ lineHeight: 1.15, fontWeight: 700, color: isToday ? "#fff" : (isSun ? C.pink : isSat ? "#1a6bcc" : "var(--cal-text)") }}>{d.getDate()}</div>
+                      <div className="resv-date-dow" style={{ lineHeight: 1.15, color: isToday ? "#fff" : (isSun ? C.pink : isSat ? "#1a6bcc" : "var(--cal-text)"), fontWeight: 600 }}>({dn[dow]})</div>
                     </th>
                   );
                 })}
-                <th className="resv-time-head resv-time-r" style={{ border: "1px solid #e0e0e0", background: "#f5f5f5", padding: "2px", color: C.textMid, fontWeight: 600 }}>日時</th>
+                <th className="resv-time-head resv-time-r" style={{ border: "1px solid var(--cal-line)", background: "var(--cal-head)", padding: "2px", color: "var(--cal-muted)", fontWeight: 600 }}>日時</th>
               </tr>
             </thead>
             <tbody>
@@ -2153,7 +2159,7 @@ function ReservationSystem() {
                 const isNight = t.h * 60 + t.m >= DAY_END_HOUR * 60;
                 // 時刻のセル（左端と、パソコン幅では右端にも同じものを出す）。毎時ちょうどは太字、30分は細字（パソコン幅）
                 const timeCell = right => (
-                  <td className={`resv-time${t.m ? " resv-time-half" : ""}${right ? " resv-time-r" : ""}`} style={{ border: "1px solid #e0e0e0", background: isNowRow ? "#fef3c7" : (isNight ? "#f5f3ff" : "#fafafa"), padding: "0 2px", color: isNowRow ? "#92400e" : (isNight ? "#7c3aed" : C.text), textAlign: "center" }}>
+                  <td className={`resv-time${t.m ? " resv-time-half" : ""}${right ? " resv-time-r" : ""}`} style={{ border: "1px solid var(--cal-line)", background: isNowRow ? "#fef3c7" : (isNight ? "#f5f3ff" : "var(--cal-side)"), padding: "0 2px", color: isNowRow ? "#92400e" : (isNight ? "#7c3aed" : "var(--cal-text)"), textAlign: "center" }}>
                     {t.h}:{t.m.toString().padStart(2, "0")}
                   </td>
                 );
@@ -2180,15 +2186,15 @@ function ReservationSystem() {
                       const isPast = sd < now;
                       const isBusy = isRangeBusy(busy, sd.getTime(), MIN_BOOKING_MIN);
                       const dow = d.getDay();
-                      const baseBg = i === todayColIdx ? "#ecfdf5" : (dow === 0 ? "#fff8fa" : dow === 6 ? "#f8fbff" : C.white);
+                      const baseBg = i === todayColIdx ? "var(--cal-today-col)" : (dow === 0 ? "#fff8fa" : dow === 6 ? "#f8fbff" : C.white);
                       if (isPast) {
-                        return <td key={i} className="resv-past-cell resv-x" style={{ border: "1px solid #e0e0e0", textAlign: "center" }} title="過去のため予約不可">×</td>;
+                        return <td key={i} className="resv-past-cell resv-x" style={{ border: "1px solid var(--cal-line)", textAlign: "center" }} title="過去のため予約不可">×</td>;
                       }
                       if (isBusy) {
-                        return <td key={i} className="resv-x" style={{ border: "1px solid #e0e0e0", background: baseBg, textAlign: "center", color: "#ef4444", fontWeight: 700 }} title="他のご予約、または予定のあとの移動・準備の時間（1時間）と重なります">×</td>;
+                        return <td key={i} className="resv-x" style={{ border: "1px solid var(--cal-line)", background: baseBg, textAlign: "center", color: "#ef4444", fontWeight: 700 }} title="他のご予約、または予定のあとの移動・準備の時間（1時間）と重なります">×</td>;
                       }
                       return (
-                        <td key={i} style={{ border: "1px solid #e0e0e0", background: baseBg, padding: 0, textAlign: "center" }}>
+                        <td key={i} style={{ border: "1px solid var(--cal-line)", background: baseBg, padding: 0, textAlign: "center" }}>
                           <button className="resv-slot-btn" onClick={() => { setSlot(sd.toISOString()); setSlotBase(sd.toISOString()); setDurationFromSearch(false); setDurationMinutes(0); setFormStep(0); setStep("form"); }} aria-label={`${d.getMonth()+1}月${d.getDate()}日 ${t.h}:${t.m.toString().padStart(2, "0")} の予約に進む`}>
                             ○
                           </button>
@@ -2201,6 +2207,7 @@ function ReservationSystem() {
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -2218,7 +2225,7 @@ function ReservationSystem() {
         <div className="resv-legend" style={{ fontSize: 10, color: C.textLight, marginBottom: 8, textAlign: "center", display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
           <span><span style={{ color: C.pink, fontWeight: 700, fontSize: 14 }}>○</span> 予約可（タップ）</span>
           <span><span style={{ color: "#ef4444", fontWeight: 700, fontSize: 14 }}>×</span> 予約不可（予定のあと1時間は移動・準備）</span>
-          <span><span style={{ color: "#cbd5e1", fontWeight: 700, fontSize: 14 }}>×</span> 過去</span>
+          <span><span style={{ color: "#c9c1b2", fontWeight: 700, fontSize: 14 }}>×</span> 過去</span>
         </div>
         <PriceLink />
         <Link to="/" style={{ color: C.green, fontWeight: 700, fontSize: 12, textDecoration: "none", display: "block", textAlign: "center", padding: 8, marginTop: 4 }}>← メニューへ戻る</Link>
