@@ -136,6 +136,14 @@ const GlobalStyle = () => (
     /* キーボード操作のフォーカスリング（PCで効く / スマホタップでは出ない） */
     button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid ${C.green};outline-offset:2px;border-radius:6px}
 
+    /* ===== ヘッダー（ロゴマーク＋会社名） ===== */
+    .app-header-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
+    .app-header-logo{flex:none;display:block;width:44px;height:44px;border-radius:11px;object-fit:cover;background:#fff;border:2px solid rgba(255,255,255,0.9);box-shadow:0 2px 6px rgba(0,0,0,0.18)}
+    .app-header-title{margin:0;min-width:0;font-size:clamp(16px,5.4vw,24px);line-height:1.25;font-weight:900;color:#fff;letter-spacing:0.05em;text-shadow:0 1px 2px rgba(0,0,0,0.22);text-align:left}
+    .app-header-title span{white-space:nowrap}
+    @media(min-width:768px){.app-header-logo{width:52px;height:52px;border-radius:13px}.app-header-title{font-size:26px}.app-header-inner{gap:14px}}
+    @media(min-width:1024px){.app-header-logo{width:60px;height:60px;border-radius:15px}.app-header-title{font-size:31px}.app-header-inner{gap:16px}}
+
     /* ===== カレンダー ===== */
     /* 行の高さ：指で押すスマホ・タブレットは30px、マウスのパソコンは22px（8〜18時が1画面に収まる詰まった表に） */
     .resv-calendar-table{--row:30px}
@@ -229,11 +237,15 @@ const bOrange = { ...bGreen, background: `linear-gradient(135deg,${C.orange},#f5
 // ============================================================
 function Header() {
   return (
-    <header style={{ background: `linear-gradient(135deg,${C.green},${C.greenLight})`, padding: "14px 16px", textAlign: "center", position: "relative", overflow: "hidden" }}>
+    <header style={{ background: `linear-gradient(135deg,${C.green},${C.greenLight})`, padding: "10px 12px", textAlign: "center", position: "relative", overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, background: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23fff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")", opacity: 0.5 }} />
-      <div style={{ position: "relative", zIndex: 1 }}>
-        <div style={{ fontSize: 10, color: "rgba(255,255,255,0.8)", letterSpacing: "0.12em", marginBottom: 2 }}>♿ 福祉タクシー</div>
-        <h1 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#fff", letterSpacing: "0.06em" }}>ハコビテ　ふじ介護タクシー</h1>
+      {/* ロゴマーク（ホームページのヘッダーと同じ、2人でおばあちゃんを運ぶ絵）＋会社名 */}
+      <div className="app-header-inner">
+        <img className="app-header-logo" src="/logo-mark.jpg" alt="" width={192} height={192} decoding="async" />
+        <h1 className="app-header-title">
+          {/* 狭い画面では「ハコビテ」と「ふじ介護タクシー」の間でだけ折り返す */}
+          <span>ハコビテ</span>　<span>ふじ介護タクシー</span>
+        </h1>
       </div>
     </header>
   );
