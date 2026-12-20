@@ -181,30 +181,38 @@ const GlobalStyle = () => (
       .resv-calendar-wrap{max-width:720px;margin:0 auto}
       .resv-calendar-table{font-size:13px}
     }
-    /* パソコン幅（1024px以上）：全体を1,000px幅に広げ、文字をひと回り大きく、時刻を左右両方に */
+    /* パソコン幅（1024px以上）：920px幅・行は33px（セルが横に長くなりすぎない釣り合い）、大きな文字、時刻を左右両方に */
     @media(min-width:1024px){
-      .resv-cal-page{max-width:1000px}
+      /* overflow:hidden のままだと日付の行の「画面上端に固定」が効かないため、パソコン幅では外す（横にはみ出すものはない幅） */
+      .resv-cal-page{max-width:920px;overflow:visible}
       .resv-calendar-wrap{max-width:none}
-      .resv-col-time{width:58px}
+      .resv-calendar-table{--row:33px}
+      .resv-col-time{width:70px}
       .resv-time-r{display:table-cell}
       col.resv-time-r{display:table-column}
-      .resv-time{font-size:14px;font-weight:800}
+      .resv-time{font-size:16px;font-weight:800}
       .resv-time-half{font-weight:400}
-      .resv-time-head{font-size:12px}
-      .resv-month{font-size:14px;line-height:24px}
-      .resv-calendar-table thead tr:first-child th{height:24px}
-      .resv-calendar-table thead tr:nth-child(2) th{top:24px}
-      .resv-date-num{font-size:18px}
-      .resv-date-dow{font-size:12px}
-      .resv-slot-btn{font-size:20px}
-      .resv-x{font-size:16px}
+      .resv-time-head{font-size:13px}
+      .resv-month{font-size:16px;line-height:28px}
+      .resv-calendar-table thead tr:first-child th{height:28px}
+      .resv-calendar-table thead tr:nth-child(2) th{top:28px}
+      .resv-date-num{font-size:22px}
+      .resv-date-dow{font-size:14px}
+      .resv-today-header::after{font-size:10px}
+      .resv-slot-btn{font-size:26px}
+      .resv-x{font-size:22px}
+      /* 表のまわりを太い線で囲む：表を入れる箱の枠で描く（表の外側の細い線は消す） */
+      .resv-calendar-wrap{padding:0 !important;margin:6px 6px 0;border:2px solid #4b5563}
+      .resv-calendar-table{border-style:hidden}
+      /* 日付の行の上下を太い線に：画面上端に固定したときも一緒に動くよう、セルの内側の影で描く（もとの細い線は消す） */
+      .resv-calendar-table thead tr:first-child th{box-shadow:none}
+      .resv-calendar-table thead tr:nth-child(2) th{border-top-style:hidden !important;border-bottom-style:hidden !important;box-shadow:inset 0 2px 0 #4b5563,inset 0 -2px 0 #4b5563}
       .resv-steps{display:flex;flex-wrap:wrap;gap:2px 28px}
       .resv-steps br{display:none}
       .resv-week-btn{font-size:14px !important;padding:9px 20px !important}
       .resv-legend{font-size:12px !important}
       .resv-night-small{font-size:13px !important}
     }
-    @media(min-width:1024px) and (hover:hover) and (pointer:fine){.resv-calendar-table{--row:23px}}
   `}</style>
 );
 
@@ -2141,15 +2149,18 @@ function ReservationSystem() {
                   <tr key={idx} className={t.m === 0 ? "resv-hour-row" : undefined} ref={isNowRow ? el => {
                     if (!el || el.dataset.scrolled) return;
                     el.dataset.scrolled = '1';
-                    // 表が画面に収まっていないときだけ、8〜18時が1画面に入るように動かす。
-                    // 週の切り替えボタンごと入るならボタンを画面の上に、入らない低い画面では表の見出しを画面の上に。
+                    // 表が画面に収まっていないときだけ動かす。
+                    // 週の切り替えボタンごと入るならボタンを画面の上に。表だけなら入る画面では表の見出しを画面の上に。
+                    // パソコン幅でどちらでも入らない（表が画面より高い）ときは、週の切り替えボタンが見える位置（ボタンを画面の上）にする。
+                    // スマホは今まで通り（ボタンごと入らなければ表の見出しを画面の上）。
                     const table = el.closest('table');
                     if (!table) return;
                     const tableBox = table.getBoundingClientRect();
                     if (tableBox.bottom <= window.innerHeight) return;
                     const nav = document.getElementById('resv-week-nav');
                     const withNav = nav && tableBox.bottom - nav.getBoundingClientRect().top <= window.innerHeight;
-                    (withNav ? nav : table).scrollIntoView({ block: 'start', behavior: 'instant' });
+                    const tooTallOnPC = window.matchMedia('(min-width:1024px)').matches && tableBox.height > window.innerHeight;
+                    ((withNav || tooTallOnPC) && nav ? nav : table).scrollIntoView({ block: 'start', behavior: 'instant' });
                   } : null}>
                     {timeCell(false)}
                     {wd.map((d, i) => {
