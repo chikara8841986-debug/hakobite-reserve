@@ -166,6 +166,9 @@ const GlobalStyle = () => (
     .resv-calendar-table thead th{position:sticky;z-index:5;box-shadow:0 1px 0 var(--cal-line)}
     .resv-calendar-table thead tr:first-child th{top:0;height:20px}
     .resv-calendar-table thead tr:nth-child(2) th{top:20px}
+    /* 日付の行の上下を太い線（2px・薄い緑）に（スマホ・パソコン共通）：画面上端に固定したときも一緒に動くよう、セルの内側の影で描く（もとの細い線は消す） */
+    .resv-calendar-table thead tr:first-child th{box-shadow:none}
+    .resv-calendar-table thead tr:nth-child(2) th{border-top-style:hidden !important;border-bottom-style:hidden !important;box-shadow:inset 0 2px 0 var(--cal-frame),inset 0 -2px 0 var(--cal-frame)}
 
     /* カレンダーの文字の大きさ（スマホの大きさが基準。パソコン幅では下でひと回り大きくする） */
     .resv-cal-page{max-width:480px;margin:0 auto;padding:0 0 30px;overflow:hidden}
@@ -216,9 +219,6 @@ const GlobalStyle = () => (
       .resv-x{font-size:22px}
       /* 表のまわりを太い線（2px・薄い緑）で囲み、角を大きめに丸く */
       .resv-calendar-frame{border-radius:14px;box-shadow:0 0 0 2px var(--cal-frame)}
-      /* 日付の行の上下を太い線（2px・薄い緑）に：画面上端に固定したときも一緒に動くよう、セルの内側の影で描く（もとの細い線は消す） */
-      .resv-calendar-table thead tr:first-child th{box-shadow:none}
-      .resv-calendar-table thead tr:nth-child(2) th{border-top-style:hidden !important;border-bottom-style:hidden !important;box-shadow:inset 0 2px 0 var(--cal-frame),inset 0 -2px 0 var(--cal-frame)}
       .resv-steps{display:flex;flex-wrap:wrap;gap:2px 28px}
       .resv-steps br{display:none}
       .resv-week-btn{font-size:14px !important;padding:9px 20px !important}
